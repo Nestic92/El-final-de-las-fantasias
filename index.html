@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Final de las Fantasías</title>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.5.1/core.css" />
+    <script type="module" src="https://pyscript.net/releases/2024.5.1/core.js"></script>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            background-image: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #000000 100%);
+            color: #dcdcdc;
+            font-family: 'Georgia', serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        #app {
+            width: 100%;
+            max-width: 1000px;
+        }
+        h1 {
+            color: #ffcc00;
+            text-align: center;
+            text-shadow: 0 0 15px #ff8800;
+            font-size: 2.5em;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+        .panel {
+            background-color: rgba(20, 20, 20, 0.9);
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+            margin-bottom: 20px;
+        }
+        .menu-btn {
+            background-color: transparent;
+            color: #dcdcdc;
+            border: 1px solid #666;
+            padding: 15px 20px;
+            font-size: 1.2em;
+            font-family: inherit;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+            width: 100%;
+            text-align: left;
+            margin-bottom: 10px;
+        }
+        .menu-btn:hover { background-color: #333; border-color: #ffcc00; color: #ffcc00; }
+        .menu-btn:disabled { color: #555; border-color: #333; cursor: not-allowed; }
+        
+        .partida-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px; border-bottom: 1px solid #333;
+        }
+        .partida-item:last-child { border-bottom: none; }
+        .btn-mini {
+            background-color: transparent; color: #cc5555; border: 1px solid #cc5555;
+            padding: 5px 10px; font-size: 0.9em; cursor: pointer; border-radius: 4px;
+        }
+        .btn-mini:hover { background-color: #cc5555; color: #000; }
+
+        
+        .camp-header { text-align: center; margin-bottom: 20px; }
+        .camp-header h2 { color: #ffcc00; margin: 0; font-size: 1.8em; }
+        .camp-header h3 { color: #888; margin: 5px 0; font-weight: normal; font-style: italic; }
+        .camp-dialog {
+            background-color: #111;
+            border-left: 4px solid #ffcc00;
+            padding: 15px 20px;
+            font-style: italic;
+            color: #ccc;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .party-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .hero-card {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 12px;
+        }
+        .hero-card .header { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; }
+        .hero-card .clase { color: #888; font-size: 0.9em; }
+        
+        .barra-container {
+            background-color: #000; border: 1px solid #333; border-radius: 3px;
+            height: 12px; width: 100%; overflow: hidden; margin-bottom: 4px; position: relative;
+        }
+        .barra-fill { height: 100%; transition: width 0.3s; }
+        .barra-hp { background-color: #44cc44; }
+        .barra-mp { background-color: #3a6ad0; }
+        .barra-text { position: absolute; width: 100%; text-align: center; font-size: 0.7em; color: white; line-height: 12px; top:0; }
+
+        .actions-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .actions-row button { flex: 1; }
+
+        .inventory-grid, .character-grid, .bestiary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; }
+        .inv-item { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#1a1a1a; border:1px solid #333; border-radius:5px; padding:9px; margin-bottom:6px; }
+        .inv-item small { color:#aaa; }
+        .inv-buttons { display:flex; flex-direction:column; gap:5px; flex-shrink:0; }
+        .hero-stat-card, .bestiary-card { background:#171717; border:1px solid #383838; border-radius:7px; padding:14px; min-width:0; }
+        .hero-stat-card header { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+        .hero-stat-card h3 { margin:0; color:#ffcc00; }
+        .hero-stat-card header span { color:#999; font-size:.85em; }
+        .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(65px,1fr)); gap:6px; margin:12px 0; }
+        .stat-chip { background:#090909; border:1px solid #333; border-radius:4px; padding:7px; text-align:center; }
+        .stat-chip b, .stat-chip small { display:block; }
+        .stat-chip b { color:#eee; font-size:1.1em; }
+        .stat-chip small { color:#888; font-size:.72em; }
+        .skill-row { border-left:2px solid #5577aa; padding:5px 9px; margin:6px 0; background:#101010; }
+        .skill-row p { margin:4px 0; color:#bbb; font-size:.9em; }
+        .skill-row small, .xp-line { color:#888; }
+        .bestiary-card { text-align:center; }
+        .bestiary-card img { width:76px; height:76px; object-fit:contain; image-rendering:pixelated; display:block; margin:8px auto; }
+        @media (max-width:600px) {
+            body { padding:8px; }
+            .panel { padding:12px; }
+            h1 { font-size:1.65em; }
+            .menu-btn { font-size:1em; padding:11px 12px; }
+            .inv-item { align-items:flex-start; }
+        }
+
+        #loading { color: #ffcc00; text-align: center; font-style: italic; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>EL FINAL DE LAS FANTASÍAS</h1>
+        <div id="loading">Cargando el juego...</div>
+        
+        
+        <div id="app-content" style="display: none;"></div>
+    </div>
+
+    <script type="py" src="./main.py" config='{
+    "packages": ["colorama"],
+    "fetch": [{"files": ["./logica.py", "./persistencia_web.py", "./ui_web.py", "./ui_combate.py"]}],
+    "experimental_create_proxy": "auto"
+}'></script>
+</body>
+</html>
