@@ -1,0 +1,504 @@
+/* =========================================================
+   EL FINAL DE LAS FANTASÍAS — Tema RPG pixel art (CSS puro)
+   ========================================================= */
+
+:root {
+    --oro: #ffcc33;
+    --oro-osc: #8a5a00;
+    --texto: #e8e6f0;
+    --tenue: #a9a6c4;
+    --borde: #d8d8f0;
+    --rojo: #ff5a5a;
+    --f-titulo: 'Press Start 2P', 'Courier New', monospace;
+    --f-texto: 'VT323', 'Courier New', monospace;
+    --ventana: linear-gradient(180deg, #23307a 0%, #141b4d 45%, #090c26 100%);
+    --marco:
+        0 0 0 2px #05050f,
+        0 0 0 4px #6b6b99,
+        0 0 0 6px #05050f,
+        inset 0 0 0 2px #05050f,
+        0 12px 0 rgba(0, 0, 0, .45),
+        0 18px 40px rgba(0, 0, 0, .8);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ---------- Escenario ---------- */
+html { background: #030207; }
+
+body {
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    background: radial-gradient(ellipse at 50% -10%, #3a1d52 0%, #130b22 40%, #030207 80%) fixed;
+    color: var(--texto);
+    font-family: var(--f-texto);
+    font-size: 20px;
+    line-height: 1.25;
+    overflow-x: hidden;
+}
+
+/* Brasas que suben */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 -400px 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+        radial-gradient(2px 2px at 40px 60px, #ff9a3c 50%, transparent 51%),
+        radial-gradient(3px 3px at 180px 220px, #ff5e2b 50%, transparent 51%),
+        radial-gradient(2px 2px at 310px 120px, #ffd36b 50%, transparent 51%),
+        radial-gradient(2px 2px at 260px 340px, #ff7a30 50%, transparent 51%),
+        radial-gradient(1px 1px at 90px 300px, #fff2b0 50%, transparent 51%);
+    background-size: 400px 400px;
+    opacity: .55;
+    animation: brasas 14s linear infinite;
+}
+
+/* Líneas de monitor CRT y viñeta */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    background:
+        repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, .18) 2px 4px),
+        radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .65) 100%);
+}
+
+#app { width: 100%; max-width: 1000px; position: relative; z-index: 1; }
+
+::selection { background: var(--oro); color: #000; }
+
+/* ---------- Tipografía ---------- */
+h1, h2, h3, h4 { font-family: var(--f-titulo); font-weight: 400; line-height: 1.5; }
+
+h1 {
+    text-align: center;
+    font-size: clamp(16px, 4.2vw, 34px);
+    color: var(--oro);
+    letter-spacing: 2px;
+    margin: 10px 0 28px;
+    text-shadow: 3px 3px 0 var(--oro-osc), 6px 6px 0 #000, 0 0 18px #ff8800;
+    animation: antorcha 3s ease-in-out infinite;
+}
+
+h2 { font-size: clamp(14px, 2.6vw, 20px); color: var(--oro); text-shadow: 3px 3px 0 #000; }
+h3 { font-size: 13px; text-shadow: 2px 2px 0 #000; }
+h4 { font-size: 11px; color: var(--oro); text-shadow: 2px 2px 0 #000; }
+
+/* ---------- Ventanas ---------- */
+.panel {
+    background: var(--ventana);
+    border: 3px solid var(--borde);
+    border-radius: 6px;
+    padding: 22px;
+    margin: 0 6px 34px;
+    box-shadow: var(--marco);
+    animation: abrir .35s steps(6) both;
+}
+
+/* ---------- Botones con cursor de menú ---------- */
+.menu-btn {
+    position: relative;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 14px 18px 14px 36px !important;
+    text-align: left;
+    font-family: var(--f-texto);
+    font-size: 1.2em;
+    color: var(--texto);
+    text-shadow: 2px 2px 0 #000;
+    background: linear-gradient(180deg, #2c3a8c, #121848);
+    border: 2px solid #8f8fc4;
+    border-radius: 4px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), 0 5px 0 #05050f;
+    cursor: pointer;
+    transition: transform .08s, filter .15s, box-shadow .08s;
+}
+
+.menu-btn::before {
+    content: "▶";
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    translate: 0 -50%;
+    font-size: .75em;
+    color: var(--oro);
+    opacity: 0;
+}
+
+.menu-btn:hover:not(:disabled),
+.menu-btn:focus-visible {
+    filter: brightness(1.35);
+    border-color: var(--oro);
+    color: var(--oro);
+    outline: none;
+}
+
+.menu-btn:hover:not(:disabled)::before,
+.menu-btn:focus-visible::before { opacity: 1; animation: cursor .6s steps(2) infinite; }
+
+.menu-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #05050f; }
+
+.menu-btn:disabled { filter: grayscale(1); color: #777; border-color: #444; cursor: not-allowed; }
+
+/* Botón principal de combate */
+.menu-btn.btn-principal {
+    background: linear-gradient(180deg, #7a4a00, #2e1a00);
+    animation: pulso-oro 1.6s ease-in-out infinite;
+}
+
+/* Salir, cancelar y huir */
+.menu-btn.btn-peligro { background: linear-gradient(180deg, #6e1c2a, #26070d); border-color: #cc5555; color: #ffb0b0; }
+
+.btn-mini {
+    font-family: var(--f-texto);
+    font-size: 1em;
+    padding: 4px 12px;
+    color: #ffb0b0;
+    background: #2a0d14;
+    border: 2px solid #cc5555;
+    border-radius: 3px;
+    box-shadow: 0 3px 0 #000;
+    cursor: pointer;
+}
+.btn-mini:hover { background: #cc5555; color: #000; }
+.btn-mini:active { transform: translateY(3px); box-shadow: none; }
+
+.actions-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.actions-row button { flex: 1 1 200px; }
+
+/* ---------- Menú y campaña ---------- */
+.partida-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 8px;
+    border-bottom: 2px dashed rgba(216, 216, 240, .25);
+}
+.partida-item:last-child { border-bottom: none; }
+.partida-item:hover { background: rgba(255, 204, 51, .1); }
+
+.camp-header { text-align: center; margin-bottom: 20px; }
+.camp-header h2 { margin: 0; }
+.camp-header h3 { color: var(--tenue); margin: 10px 0 0; font-size: 10px; }
+
+.camp-dialog {
+    position: relative;
+    background: rgba(2, 3, 14, .75);
+    border: 2px solid #8f8fc4;
+    border-left: 6px solid var(--oro);
+    border-radius: 4px;
+    padding: 14px 36px 14px 18px;
+    margin-bottom: 20px;
+    font-size: 1.1em;
+    line-height: 1.4;
+    box-shadow: inset 0 0 20px #000;
+    animation: escribir 1.4s steps(24) both;
+}
+.camp-dialog::after {
+    content: "▼";
+    position: absolute;
+    right: 12px;
+    bottom: 6px;
+    font-size: .7em;
+    color: var(--oro);
+    animation: flecha .8s steps(2) infinite;
+}
+
+.party-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.hero-card,
+.inv-item,
+.hero-stat-card,
+.bestiary-card {
+    background: linear-gradient(180deg, #1c2457, #0b0e27);
+    border: 2px solid #6b6b99;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 2px #05050f, 0 5px 0 rgba(0, 0, 0, .5);
+}
+
+.hero-card { padding: 14px; transition: transform .12s, border-color .12s; }
+.hero-card:hover { transform: translateY(-3px); border-color: var(--oro); }
+.hero-card.caido { filter: grayscale(1); opacity: .75; }
+.hero-card .header { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 1.15em; text-shadow: 2px 2px 0 #000; }
+.hero-card .clase { color: var(--tenue); }
+
+/* ---------- Barras de vida y maná ---------- */
+.barra-container {
+    position: relative;
+    width: 100%;
+    height: 18px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    background: #05050f;
+    border: 2px solid #c9c9e0;
+    border-radius: 2px;
+}
+.barra-fill { height: 100%; transition: width .4s steps(10); }
+.barra-hp { background: linear-gradient(180deg, #a6ff8a 0 25%, #3cc23c 25% 70%, #1d7a2a 70%); }
+.barra-mp { background: linear-gradient(180deg, #9fd0ff 0 25%, #3a6ad0 25% 70%, #213d8a 70%); }
+.barra-text { position: absolute; top: 0; width: 100%; text-align: center; font-size: 16px; line-height: 14px; color: #fff; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; }
+
+/* ---------- Inventario, personajes, bestiario ---------- */
+.inventory-grid, .character-grid, .bestiary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+    gap: 16px;
+}
+.inventory-grid > section { min-width: 0; }
+.inv-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px; margin-bottom: 10px; }
+.inv-item:hover { border-color: var(--oro); }
+.inv-item small { color: var(--tenue); }
+.inv-buttons { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+
+.hero-stat-card, .bestiary-card { padding: 14px; min-width: 0; }
+.hero-stat-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.hero-stat-card h3 { margin: 0 0 4px; color: var(--oro); }
+.hero-stat-card header span { color: var(--tenue); }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(65px, 1fr)); gap: 8px; margin: 12px 0; }
+.stat-chip { background: #05050f; border: 2px solid #44447a; padding: 6px; text-align: center; }
+.stat-chip b, .stat-chip small { display: block; }
+.stat-chip b { color: var(--oro); font-size: 1.3em; font-weight: 400; }
+.stat-chip small { color: var(--tenue); }
+.skill-row { border-left: 4px solid #6ea0ff; background: rgba(0, 0, 0, .45); padding: 7px 10px; margin: 8px 0; }
+.skill-row p { margin: 4px 0; }
+.skill-row small, .xp-line { color: var(--tenue); }
+
+.bestiary-card { text-align: center; }
+.bestiary-card h3 { color: var(--oro); font-size: 11px; }
+/* ---------- Combate ---------- */
+.titulo-combate { margin: 0; text-align: left; font-size: clamp(11px, 1.6vw, 15px); }
+.contador-turno { color: var(--tenue); white-space: nowrap; }
+.combate-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.campo-batalla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-height: 0; }
+.col-bando { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.bando { text-align: center; margin: 0 0 6px; font-size: 10px; }
+.bando-heroes { color: #00e0ff; }
+.bando-enemigos { color: var(--rojo); }
+.lista-combate { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; padding: 2px 4px 6px 2px; scrollbar-color: #6b6b99 #05050f; }
+
+.unidad {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 7px;
+    border: 2px solid #6b6b99;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #1c2457, #0b0e27);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, .5);
+}
+.unidad.enemigo { background: linear-gradient(180deg, #4a1730, #1a0711); }
+.unidad.jefe { border-color: var(--rojo); }
+.unidad.activo { border-color: var(--oro); animation: turno 1s ease-in-out infinite; }
+.unidad.activo .unidad-nombre strong::before { content: "▶ "; color: var(--oro); }
+.unidad.caido { background: #14141c; opacity: .8; box-shadow: none; padding-block: 3px; font-size: .85em; }
+.unidad.caido .retrato { flex-basis: 32px; width: 32px; height: 32px; }
+.unidad.caido .retrato-enemigo { width: 44px; }
+
+.retrato {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border: 2px solid #c9c9e0;
+    border-radius: 3px;
+    background: #000;
+    animation: flotar 1.8s ease-in-out infinite;
+}
+.retrato-enemigo { flex-basis: 54px; width: 54px; height: 40px; }
+.retrato[hidden], .miniatura[hidden] { display: none; }
+.caido .retrato { animation: none; filter: grayscale(1); }
+.caido .retrato-enemigo { opacity: .6; }
+
+/* Miniaturas fuera del combate */
+.miniatura { display: block; object-fit: contain; background: #000; border: 2px solid #c9c9e0; border-radius: 3px; box-shadow: 0 3px 0 rgba(0, 0, 0, .5); }
+.miniatura-heroe { flex: 0 0 64px; width: 64px; height: 64px; }
+.hero-card.con-miniatura { display: flex; align-items: center; gap: 12px; }
+.hero-card-info { flex: 1; min-width: 0; }
+.hero-card.caido .miniatura { filter: grayscale(1); }
+.hero-stat-card header .miniatura-heroe { flex-basis: 56px; width: 56px; height: 56px; }
+.stat-titulo { flex: 1; min-width: 0; }
+.miniatura-bestiario { width: min(100%, 220px); aspect-ratio: 4 / 3; margin: 10px auto; animation: flotar 2s ease-in-out infinite; }
+
+.unidad-info { flex: 1; min-width: 0; font-size: .9em; }
+.unidad-nombre { display: flex; justify-content: space-between; gap: 6px; line-height: 1.1; }
+.unidad-nombre strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nivel, .cifras { color: var(--tenue); }
+.cifras { font-size: .85em; line-height: 1.1; }
+.tag-jefe { color: var(--oro); white-space: nowrap; }
+.estado-caido { color: var(--rojo); }
+.efectos { color: #66d9ff; font-size: .8em; line-height: 1.1; }
+.enemigo .efectos { color: #ff8ac0; }
+
+.barra-combate { height: 8px; margin-top: 3px; overflow: hidden; background: #05050f; border: 2px solid #c9c9e0; border-radius: 2px; }
+.barra-combate + .barra-combate { height: 5px; margin-top: 2px; border-width: 1px; }
+.barra-enemigo { background: linear-gradient(180deg, #ff9a8a 0 30%, #d33333 30% 70%, #7a1620 70%); }
+
+.panel.combate-jefe { border-color: var(--rojo); animation: abrir .35s steps(6) both, jefe 2s ease-in-out .35s infinite; }
+
+/* ---------- Pantalla completa de combate (sin scroll de página) ---------- */
+body.en-combate { padding: 8px; }
+body.en-combate h1 { display: none; }
+body.en-combate #app { max-width: 1500px; }
+.panel.combate {
+    height: calc(100dvh - 16px);
+    margin: 0;
+    padding: 12px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 36%) minmax(0, 1fr);
+    gap: 8px;
+    overflow: hidden;
+}
+.zona-accion { display: flex; flex-direction: column; min-height: 0; }
+
+@media (min-width: 900px) {
+    .panel.combate {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        column-gap: 14px;
+    }
+    .combate-cabecera { grid-column: 1 / -1; }
+    .campo-batalla { display: contents; }
+    .zona-accion { grid-column: 3; grid-row: 2; }
+    .col-bando { grid-row: 2; }
+}
+
+/* ---------- Acciones ---------- */
+#combat-actions { flex: 0 1 auto; max-height: 62%; overflow-y: auto; padding: 2px 4px 6px 2px; scrollbar-color: #6b6b99 #05050f; }
+.cabecera-acciones { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--oro); margin-bottom: 6px; font-size: .95em; line-height: 1.1; }
+.btn-huir {
+    flex: 0 0 auto;
+    padding: 2px 10px;
+    font: inherit;
+    color: #ffb0b0;
+    background: linear-gradient(180deg, #6e1c2a, #26070d);
+    border: 2px solid #cc5555;
+    border-radius: 3px;
+    box-shadow: 0 3px 0 #000;
+    cursor: pointer;
+}
+.btn-huir:hover { filter: brightness(1.3); }
+.btn-huir:active { transform: translateY(3px); box-shadow: none; }
+.grilla-acciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(165px, 100%), 1fr)); gap: 8px; }
+.menu-btn.accion { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 7px 8px 8px 24px !important; font-size: 1em; line-height: 1.1; }
+.menu-btn.accion::before { top: 15px; left: 8px; }
+.accion-desc { font-size: .85em; color: var(--texto); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+.chip { font-size: .8em; line-height: 1.2; padding: 0 5px; background: #05050f; border: 1px solid #6b6b99; border-radius: 2px; color: var(--texto); }
+.chip-objetivo { border-color: #8f8fc4; }
+.chip-dano { border-color: #d35a5a; color: #ffb0a8; }
+.chip-cura { border-color: #3cc23c; color: #a6ff8a; }
+.chip-mp { border-color: #3a6ad0; color: #9fd0ff; }
+.chip-cd { border-color: var(--oro-osc); color: #ffe08a; }
+.accion-aviso { font-size: .85em; color: #ff9a9a; }
+.aviso-huida { color: #ff9a9a; }
+.procesando { color: var(--tenue); font-style: italic; margin: 8px 0; }
+
+/* ---------- Registro ---------- */
+.titulo-registro { margin: 6px 0 4px; font-size: 10px; }
+#combat-log {
+    flex: 1;
+    min-height: 70px;
+    overflow-y: auto;
+    padding: 6px 8px;
+    background: #03030a;
+    border: 3px solid var(--borde);
+    border-radius: 4px;
+    box-shadow: inset 0 0 24px #000, 0 0 0 3px #05050f;
+    font-size: 18px;
+    line-height: 1.1;
+    scrollbar-color: #6b6b99 #05050f;
+}
+#combat-log > div { padding: 1px 4px; text-shadow: 1px 1px 0 #000; white-space: pre-wrap; animation: linea .3s steps(5) both; }
+.log-turno { color: var(--oro); font-weight: bold; }
+.log-dano { color: #ff6a6a; }
+.log-cura { color: #6aff6a; }
+.log-esquiva { color: #ffaa00; }
+.log-info { color: #ccc; }
+
+/* ---------- Utilidades ---------- */
+.centrado { text-align: center; }
+.separado { margin-top: 20px; }
+.t-oro { color: var(--oro); }
+.t-rojo { color: var(--rojo); }
+.t-verde { color: #6aff6a; }
+.t-azul { color: #7ab0ff; }
+.t-cian { color: #66dddd; }
+.t-violeta { color: #ff77ff; }
+.t-tenue { color: var(--tenue); }
+.lore { font-style: italic; color: var(--tenue); }
+.barras { margin-top: 8px; }
+.lista-stash { display: flex; flex-direction: column; }
+.partida-botones { display: flex; gap: 8px; }
+.camp-dialog.banter { border-left-color: #888; color: #c4c2da; font-size: 1em; font-style: italic; }
+.camp-dialog.victoria-jefe { color: var(--oro); }
+.caja-logros { background: rgba(0, 0, 0, .55); border: 2px solid #44447a; border-radius: 4px; padding: 15px; }
+.titulo-retirada { color: #e8a060; }
+
+/* ---------- Victoria y derrota ---------- */
+h2.titulo-derrota { color: var(--rojo); animation: temblor .5s steps(2) 3; text-shadow: 3px 3px 0 #4a0000, 0 0 20px #f00; }
+h2.titulo-victoria { animation: antorcha 1.5s ease-in-out infinite; }
+
+/* ---------- Carga ---------- */
+#loading {
+    text-align: center;
+    margin-bottom: 20px;
+    font-family: var(--f-titulo);
+    font-size: 12px;
+    color: var(--oro);
+    animation: parpadeo 1s steps(2) infinite;
+}
+
+/* ---------- Animaciones ---------- */
+@keyframes brasas     { to { transform: translateY(-400px); } }
+@keyframes antorcha   { 50% { filter: brightness(1.25) drop-shadow(0 0 10px #ff6a00); } }
+@keyframes abrir      { from { opacity: 0; transform: scaleY(.05); } }
+@keyframes cursor     { 50% { transform: translateX(4px); } }
+@keyframes flecha     { 50% { transform: translateY(3px); } }
+@keyframes escribir   { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pulso-oro  { 50% { box-shadow: 0 0 18px var(--oro), 0 5px 0 #05050f; } }
+@keyframes flotar     { 50% { transform: translateY(-4px); } }
+@keyframes turno      { 50% { box-shadow: 0 0 18px var(--oro), 0 4px 0 rgba(0, 0, 0, .5); } }
+@keyframes parpadeo   { 50% { opacity: .25; } }
+@keyframes jefe       { 50% { box-shadow: var(--marco), 0 0 45px #ff2222; } }
+@keyframes linea      { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes temblor    { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 600px) {
+    body { padding: 8px; font-size: 18px; }
+    .panel { padding: 12px; margin: 0 4px 28px; }
+    .menu-btn { font-size: 1.05em; padding: 11px 12px 11px 32px !important; }
+    .inv-item { align-items: flex-start; }
+    .panel.combate { padding: 8px; gap: 6px; grid-template-rows: auto minmax(0, 40%) minmax(0, 1fr); }
+    .menu-btn.accion { padding: 6px !important; font-size: .95em; }
+    .menu-btn.accion::before { display: none; }
+    .cabecera-acciones { font-size: .85em; }
+    #combat-actions { max-height: 72%; }
+    .unidad.caido .estado-caido { font-size: .8em; }
+    .unidad { gap: 5px; padding: 3px 5px; }
+    .retrato { flex-basis: 30px; width: 30px; height: 30px; }
+    .retrato-enemigo { flex-basis: 40px; width: 40px; }
+    .extra, .accion-desc:not(.objetivo-info) { display: none; }
+    .unidad-info { font-size: .85em; }
+    .grilla-acciones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    #combat-log { min-height: 60px; font-size: 16px; }
+}
+
+/* ---------- Accesibilidad ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
